@@ -3,23 +3,14 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 import joblib
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics import (
-    accuracy_score,
-    classification_report,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
 from xgboost import XGBClassifier
 
+from src.evaluate import calculate_binary_metrics, save_metrics
 from src.preprocess import (
     LABEL_COLUMN,
     PROCESSED_DATA_DIR,
@@ -44,24 +35,6 @@ def load_or_create_splits() -> tuple[pd.DataFrame, pd.DataFrame]:
     train_df, test_df = build_processed_splits()
     save_processed_splits(train_df, test_df)
     return train_df, test_df
-
-
-def calculate_metrics(y_true, y_pred, y_proba) -> dict:
-    """Return serializable binary classification metrics."""
-    return {
-        "accuracy": accuracy_score(y_true, y_pred),
-        "precision": precision_score(y_true, y_pred),
-        "recall": recall_score(y_true, y_pred),
-        "f1": f1_score(y_true, y_pred),
-        "auc_roc": roc_auc_score(y_true, y_proba),
-        "confusion_matrix": confusion_matrix(y_true, y_pred).tolist(),
-        "classification_report": classification_report(
-            y_true,
-            y_pred,
-            target_names=["Fake", "Real"],
-            output_dict=True,
-        ),
-    }
 
 
 def train_xgboost(
@@ -92,7 +65,7 @@ def train_xgboost(
 
     y_pred = model.predict(x_test)
     y_proba = model.predict_proba(x_test)[:, 1]
-    metrics = calculate_metrics(test_df[LABEL_COLUMN], y_pred, y_proba)
+    metrics = calculate_binary_metrics(test_df[LABEL_COLUMN], y_pred, y_proba)
     metrics["model"] = "XGBoost + TF-IDF"
     metrics["max_features"] = max_features
     metrics["n_estimators"] = n_estimators
@@ -118,9 +91,7 @@ def save_outputs(
 
     joblib.dump(model, models_dir / "xgboost.joblib")
     joblib.dump(vectorizer, models_dir / "xgboost_tfidf_vectorizer.joblib")
-
-    with open(reports_dir / "xgboost_metrics.json", "w", encoding="utf-8") as f:
-        json.dump(metrics, f, indent=2)
+    save_metrics(metrics, "xgboost_metrics.json", reports_dir)
 
 
 def parse_args() -> argparse.Namespace:
