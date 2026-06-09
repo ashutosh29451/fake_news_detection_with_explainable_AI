@@ -7,6 +7,7 @@ from typing import Any
 
 import joblib
 import numpy as np
+import pandas as pd
 
 from src.preprocess import PROJECT_ROOT, clean_text
 
@@ -144,3 +145,32 @@ def calculate_shap_values(model: Any, features: Any) -> Any:
     """Calculate SHAP values for vectorized examples."""
     explainer = shap_tree_explainer(model)
     return explainer.shap_values(features)
+
+
+def top_tfidf_features(model: Any, vectorizer: Any, *, top_n: int = 20) -> pd.DataFrame:
+    """Return influential TF-IDF features for a fitted model."""
+    feature_names = np.array(vectorizer.get_feature_names_out())
+
+    if hasattr(model, "coef_"):
+        weights = model.coef_[0]
+        order = np.argsort(np.abs(weights))[::-1][:top_n]
+        return pd.DataFrame(
+            {
+                "feature": feature_names[order],
+                "importance": weights[order],
+                "direction": np.where(weights[order] >= 0, "Real", "Fake"),
+            }
+        )
+
+    if hasattr(model, "feature_importances_"):
+        importances = model.feature_importances_
+        order = np.argsort(importances)[::-1][:top_n]
+        return pd.DataFrame(
+            {
+                "feature": feature_names[order],
+                "importance": importances[order],
+                "direction": "Model importance",
+            }
+        )
+
+    raise ValueError("Model does not expose coefficients or feature importances.")

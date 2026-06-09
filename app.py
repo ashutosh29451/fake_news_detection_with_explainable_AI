@@ -6,11 +6,14 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src.explain import (
+    explain_with_lime,
     load_logistic_artifacts,
     load_xgboost_artifacts,
     predict_with_uncertainty,
+    top_tfidf_features,
 )
 from src.preprocess import PROJECT_ROOT
 
@@ -66,6 +69,7 @@ def main() -> None:
         model_name = st.selectbox("Model", list(MODEL_LOADERS.keys()))
         threshold_low = st.slider("Fake threshold", 0.05, 0.50, 0.35, 0.05)
         threshold_high = st.slider("Real threshold", 0.50, 0.95, 0.65, 0.05)
+        show_lime = st.checkbox("LIME", value=True)
 
     article = st.text_area("Article text", height=260)
     analyze = st.button("Analyze", type="primary")
@@ -101,6 +105,21 @@ def main() -> None:
         render_prediction(result)
     with right:
         st.json(result)
+
+    st.subheader("Global Signals")
+    try:
+        features_df = top_tfidf_features(model, vectorizer, top_n=20)
+        st.dataframe(features_df, use_container_width=True, hide_index=True)
+    except ValueError as exc:
+        st.info(str(exc))
+
+    if show_lime:
+        st.subheader("Local Explanation")
+        try:
+            explanation = explain_with_lime(article, model, vectorizer, num_features=12)
+            components.html(explanation.as_html(), height=520, scrolling=True)
+        except ModuleNotFoundError as exc:
+            st.warning(str(exc))
 
 
 if __name__ == "__main__":
