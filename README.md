@@ -48,6 +48,20 @@ The project will be built as a model ladder:
 Each model adds a different lesson: simple baselines, stronger classical ML,
 sequence modeling, and transformer-based NLP.
 
+## Current Results
+
+The classical models have been trained locally on processed WELFake splits.
+Processed data is generated from the raw CSV, empty articles are removed, and
+duplicate combined articles are dropped before splitting.
+
+| Model | Accuracy | Precision | Recall | F1 | AUC-ROC | Train Rows | Test Rows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Logistic Regression + TF-IDF | 0.9497 | 0.9461 | 0.9428 | 0.9444 | 0.9883 | 50,900 | 12,726 |
+| XGBoost + TF-IDF | 0.9493 | 0.9446 | 0.9450 | 0.9448 | 0.9902 | 50,900 | 12,726 |
+
+BiLSTM and DistilBERT training scripts are implemented, but their training runs
+are pending local installation of TensorFlow and the transformer stack.
+
 ## Explainability Plan
 
 The explainability layer will include:
@@ -128,4 +142,64 @@ cleanly.
 - Project scaffold created.
 - WELFake dataset placed locally in `data/raw/`.
 - Raw data is not committed to Git.
-- Next step: implement reusable data loading and preprocessing.
+- Reusable preprocessing implemented.
+- EDA notebook added.
+- Logistic Regression and XGBoost trained.
+- Shared evaluation helpers added.
+- BiLSTM and DistilBERT training pipelines added.
+- Classical and transformer explainability helpers added.
+- Streamlit app created with prediction, uncertainty, model metrics, and local
+  explanation support.
+
+## Usage
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Prepare WELFake splits:
+
+```bash
+python -m src.preprocess
+```
+
+Train classical models:
+
+```bash
+python -m src.train_logistic_regression
+python -m src.train_xgboost
+```
+
+Run the app:
+
+```bash
+streamlit run app.py
+```
+
+Optional deep learning dependencies:
+
+```bash
+python -m pip install tensorflow
+python -m pip install transformers torch
+```
+
+Train deep learning models:
+
+```bash
+python -m src.train_bilstm
+python -m src.train_distilbert
+```
+
+## Limitations
+
+- Results currently measure WELFake-only performance, not cross-dataset
+  generalization.
+- Raw datasets, processed splits, and model artifacts are intentionally excluded
+  from Git.
+- BiLSTM and DistilBERT scripts are compile-tested, but full training is pending
+  because TensorFlow and Transformers are not installed in the active
+  environment.
+- FakeNewsNet social-context features and LIAR multi-class labels are outside
+  this WELFake-only implementation.
