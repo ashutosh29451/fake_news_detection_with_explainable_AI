@@ -1,0 +1,48 @@
+{
+  "accuracy": 0.9497092566399498,
+  "precision": 0.9460681976339597,
+  "recall": 0.9427877947295423,
+  "f1": 0.9444251476207016,
+  "auc_roc": 0.988262794520242,
+  "confusion_matrix": [
+    [
+      6648,
+      310
+    ],
+    [
+      330,
+      5438
+    ]
+  ],
+  "classification_report": {
+    "Fake": {
+      "precision": 0.9527085124677558,
+      "recall": 0.9554469675194022,
+      "f1-score": 0.9540757749712974,
+      "support": 6958.0
+    },
+    "Real": {
+      "precision": 0.9460681976339597,
+      "recall": 0.9427877947295423,
+      "f1-score": 0.9444251476207016,
+      "support": 5768.0
+    },
+    "accuracy": 0.9497092566399498,
+    "macro avg": {
+      "precision": 0.9493883550508577,
+      "recall": 0.9491173811244722,
+      "f1-score": 0.9492504612959995,
+      "support": 12726.0
+    },
+    "weighted avg": {
+      "precision": 0.9496988208159143,
+      "recall": 0.9497092566399498,
+      "f1-score": 0.9497016732458349,
+      "support": 12726.0
+    }
+  },
+  "model": "Logistic Regression + TF-IDF",
+  "max_features": 50000,
+  "train_rows": 50900,
+  "test_rows": 12726
+}
